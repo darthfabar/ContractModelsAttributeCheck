@@ -29,29 +29,24 @@ jobs:
         os: [ubuntu-latest, windows-latest, macOS-latest]
     steps:
     - name: 'Checkout'
-      uses: actions/checkout@v2
+      uses: actions/checkout@v4
       with:
         lfs: true
         fetch-depth: 0
     - name: 'Git Fetch Tags'
       run: git fetch --tags
       shell: pwsh
-      # - name: Setup .NET Core 3.1
-        # uses: actions/setup-dotnet@v1
-        # with:
-          # dotnet-version: 3.1.x
-    - name: Setup .NET Core 5.0
-      uses: actions/setup-dotnet@v1
-      #with:
-      #  dotnet-version: 5.0.x
+    - name: Setup .NET
+      uses: actions/setup-dotnet@v4
+      with:
+        # Both SDKs are installed because the test projects are multi-targeted: the net10.0 tests
+        # need the .NET 10 runtime and the net11.0 tests need the .NET 11 runtime.
+        dotnet-version: |
+          10.0.x
+          11.0.x
     - name: 'Dotnet Tool Restore'
       run: dotnet tool restore -v d
       shell: pwsh
-    # installing .net 3.1 before retoring tools caused tool installing to fail
-    - name: Setup .NET Core 3.1
-      uses: actions/setup-dotnet@v1
-      with:
-        dotnet-version: 3.1.x
     - name: 'Dotnet Cake Build'
       run: dotnet cake --target=Build
       shell: pwsh
@@ -62,7 +57,7 @@ jobs:
       run: dotnet cake --target=Pack
       shell: pwsh
     - name: 'Publish Artefacts'
-      uses: actions/upload-artifact@v1.0.0
+      uses: actions/upload-artifact@v4
       with:
         name: ${{matrix.os}}
         path: './Artefacts'
@@ -77,7 +72,7 @@ jobs:
     runs-on: windows-latest
     steps:
       - name: 'Download Artefact'
-        uses: actions/download-artifact@v1
+        uses: actions/download-artifact@v4
         with:
           name: 'windows-latest'
       - name: 'Dotnet NuGet Add Source'
@@ -97,7 +92,7 @@ jobs:
     runs-on: windows-latest
     steps:
       - name: 'Download Artefact'
-        uses: actions/download-artifact@v1
+        uses: actions/download-artifact@v4
         with:
           name: 'windows-latest'
       - name: 'Dotnet NuGet Push'

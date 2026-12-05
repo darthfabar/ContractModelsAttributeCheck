@@ -20,8 +20,8 @@
   </PropertyGroup>
 
   <ItemGroup Label="Package References">
-    <PackageReference Include="Microsoft.VisualStudio.Threading.Analyzers" PrivateAssets="all" Version="16.9.60" />
-    <PackageReference Include="MinVer" PrivateAssets="all" Version="2.5.0" />
+    <PackageReference Include="Microsoft.VisualStudio.Threading.Analyzers" PrivateAssets="all" Version="18.12.1" />
+    <PackageReference Include="MinVer" PrivateAssets="all" Version="8.0.0" />
   </ItemGroup>
 
 </Project>
