@@ -1,11 +1,11 @@
-using Microsoft.AspNetCore.Mvc.ApiExplorer;
-using Microsoft.Extensions.DependencyInjection;
-using Microsoft.OpenApi.Models;
+using Asp.Versioning.ApiExplorer;
+using Microsoft.Extensions.Options;
+using Microsoft.OpenApi;
 using Swashbuckle.AspNetCore.SwaggerGen;
 
 namespace SampleWebApp
 {
-    public class ConfigureSwaggerOptions : Microsoft.Extensions.Options.IConfigureOptions<SwaggerGenOptions>
+    public class ConfigureSwaggerOptions : IConfigureOptions<SwaggerGenOptions>
     {
         readonly IApiVersionDescriptionProvider provider;
 
@@ -16,13 +16,11 @@ namespace SampleWebApp
         {
             foreach (var description in provider.ApiVersionDescriptions)
             {
-                options.SwaggerDoc(
-                    description.GroupName,
-                    new OpenApiInfo()
-                    {
-                        Title = $"Sample API {description.ApiVersion}",
-                        Version = description.ApiVersion.ToString(),
-                    });
+                options.SwaggerGeneratorOptions.SwaggerDocs[description.GroupName] = new OpenApiInfo
+                {
+                    Title = $"Sample API {description.ApiVersion}",
+                    Version = description.ApiVersion.ToString(),
+                };
             }
         }
     }

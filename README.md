@@ -5,6 +5,9 @@
 # What does this Package do?
 This package enables you to find all used types in an OpenApi contract and check if every DTO has properties that are decorated with attributes like the JsonPropertyNameAttribute. 
 
+## Supported frameworks
+The package targets .NET 10 and .NET 11.
+
 ## ValidationResults
 Each property get's a AttributeCheckResult that looks like this:
 
@@ -51,7 +54,7 @@ The 'AttributeChecker' first visits types and their property types recursivly an
 ```
 
 # Use Case: Validate OpenApi contract
-ASP.NET Core offers an easy way to create integration tests. See also [Link](https://docs.microsoft.com/en-us/aspnet/core/test/integration-tests?view=aspnetcore-5.0)
+ASP.NET Core offers an easy way to create integration tests. See also [Link](https://learn.microsoft.com/en-us/aspnet/core/test/integration-tests)
 
 With the 'ApiContractModelsAttributeChecker' class you can search for all used response and request types and check if they use the specified attributes on every property.
 

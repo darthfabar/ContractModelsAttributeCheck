@@ -20,7 +20,7 @@ Task("Restore")
     .IsDependentOn("Clean")
     .Does(() =>
     {
-        DotNetCoreRestore();
+        DotNetRestore();
     });
 
 Task("Build")
@@ -28,9 +28,9 @@ Task("Build")
     .IsDependentOn("Restore")
     .Does(() =>
     {
-        DotNetCoreBuild(
+        DotNetBuild(
             ".",
-            new DotNetCoreBuildSettings()
+            new DotNetBuildSettings()
             {
                 Configuration = configuration,
                 NoRestore = true,
@@ -39,39 +39,19 @@ Task("Build")
 
 Task("Test")
     .Description("Runs unit tests and outputs test results to the artefacts directory.")
-    .DoesForEach(GetFiles("./Tests/**/*.csproj"), project =>
+    .DoesForEach(GetFiles("./Tests/**/*.csproj").Concat(GetFiles("./Examples/**/*Tests.csproj")), project =>
     {
-        DotNetCoreTest(
+        // The test projects are xUnit v3 executables that run on Microsoft.Testing.Platform, which offers
+        // TRX reports and Cobertura coverage through command line options instead of VSTest loggers/collectors.
+        DotNetTest(
             project.ToString(),
-            new DotNetCoreTestSettings()
+            new DotNetTestSettings()
             {
-                Blame = true,
-                Collectors = new string[] { "XPlat Code Coverage" },
+                ArgumentCustomization = args => args
+                    .Append("--report-trx")
+                    .Append("--coverage")
+                    .Append("--coverage-output-format").Append("cobertura"),
                 Configuration = configuration,
-                Loggers = new string[]
-                {
-                    $"trx;LogFileName={project.GetFilenameWithoutExtension()}.trx",
-                    $"html;LogFileName={project.GetFilenameWithoutExtension()}.html",
-                },
-                NoBuild = true,
-                NoRestore = true,
-                ResultsDirectory = artefactsDirectory,
-            });
-    })
-    .DoesForEach(GetFiles("./Examples/**/*Tests.csproj"), project =>
-    {
-        DotNetCoreTest(
-            project.ToString(),
-            new DotNetCoreTestSettings()
-            {
-                Blame = true,
-                Collectors = new string[] { "XPlat Code Coverage" },
-                Configuration = configuration,
-                Loggers = new string[]
-                {
-                    $"trx;LogFileName={project.GetFilenameWithoutExtension()}.trx",
-                    $"html;LogFileName={project.GetFilenameWithoutExtension()}.html",
-                },
                 NoBuild = true,
                 NoRestore = true,
                 ResultsDirectory = artefactsDirectory,
@@ -82,15 +62,15 @@ Task("Pack")
     .Description("Creates NuGet packages and outputs them to the artefacts directory.")
     .Does(() =>
     {
-        var buildSettings = new DotNetCoreMSBuildSettings();
+        var buildSettings = new DotNetMSBuildSettings();
         if (!BuildSystem.IsLocalBuild)
         {
             buildSettings.WithProperty("ContinuousIntegrationBuild", "true");
         }
 
-        DotNetCorePack(
+        DotNetPack(
             ".",
-            new DotNetCorePackSettings()
+            new DotNetPackSettings()
             {
                 Configuration = configuration,
                 IncludeSymbols = true,
